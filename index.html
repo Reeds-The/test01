@@ -1,0 +1,324 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蒹葭的日常生活</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🌻 蒹葭的日常生活</h1>
+            <div class="subtitle">
+                <span class="date-display" id="todayDisplay">加载中...</span>
+                <span>记录生活每一天 ✨</span>
+                <span class="status-badge online">
+                    <span class="dot"></span>
+                    localStorage 已保存
+                </span>
+            </div>
+        </div>
+
+        <!-- 统计 -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="num" id="totalDiaries">0</div>
+                <div class="label">日记总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="num" id="happyRate">0%</div>
+                <div class="label">开心指数</div>
+            </div>
+            <div class="stat-card">
+                <div class="num" id="latestDate">—</div>
+                <div class="label">最近更新</div>
+            </div>
+            <div class="stat-card">
+                <div class="num" id="mostMood">—</div>
+                <div class="label">最常心情</div>
+            </div>
+        </div>
+
+        <!-- 标签 -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('diary')">📖 日记</button>
+            <button class="tab" onclick="switchTab('plan')">📋 周计划</button>
+            <button class="tab" onclick="switchTab('mood')">🎭 心情</button>
+            <button class="tab" onclick="switchTab('ai')">🤖 AI助手</button>
+            <button class="tab" onclick="switchTab('stats')">📊 统计</button>
+        </div>
+
+        <!-- ===== 日记 ===== -->
+        <div class="panel active" id="panelDiary">
+            <div class="toolbar">
+                <input type="text" id="searchDiaryInput" placeholder="搜索日记标题或内容..." oninput="renderDiaries()">
+                <button class="btn btn-primary" onclick="openAddDiaryModal()">✏️ 写日记</button>
+                <button class="btn btn-success" onclick="loadMockData()">📥 示例数据</button>
+            </div>
+            <div id="diaryList"></div>
+            <div class="empty-state" id="emptyDiary" style="display:none;">
+                <div class="icon">📝</div>
+                <p>蒹葭还没有写日记哦～</p>
+                <button class="btn btn-primary" onclick="openAddDiaryModal()" style="margin-top:8px;">✏️ 写第一篇日记</button>
+            </div>
+        </div>
+
+        <!-- ===== 周计划 ===== -->
+        <div class="panel" id="panelPlan">
+            <!-- 周切换 -->
+            <div class="week-header">
+                <div class="week-nav">
+                    <button onclick="prevWeek()">‹ 上一周</button>
+                    <span class="week-label" id="weekLabel">—</span>
+                    <button onclick="nextWeek()">下一周 ›</button>
+                    <button onclick="resetToThisWeek()" style="font-size:12px;">本周</button>
+                </div>
+                <span id="rewardBadge" class="reward-badge locked">🔒 0% 完成 (75%解锁奖励)</span>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="progress-section">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progressFill" style="width:0%;"></div>
+                </div>
+                <div class="progress-text">
+                    <span id="progressPercent">0%</span>
+                    <span id="progressCount">0/0</span>
+                </div>
+            </div>
+
+            <!-- 周计划表格 -->
+            <div class="table-wrapper">
+                <table class="week-table">
+                    <thead>
+                        <tr>
+                            <th>周一</th>
+                            <th>周二</th>
+                            <th>周三</th>
+                            <th>周四</th>
+                            <th>周五</th>
+                            <th>周六</th>
+                            <th>周日</th>
+                        </tr>
+                    </thead>
+                    <tbody id="planTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== 心情 ===== -->
+        <div class="panel" id="panelMood">
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>日记标题</th>
+                            <th>心情</th>
+                            <th>活动</th>
+                        </tr>
+                    </thead>
+                    <tbody id="moodTableBody"></tbody>
+                </table>
+                <div class="empty-state" id="emptyMood" style="display:none;">
+                    <div class="icon">🎭</div>
+                    <p>还没有心情记录</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== AI助手 ===== -->
+        <div class="panel" id="panelAi">
+            <div style="margin-bottom:16px;">
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start;">
+                    <textarea id="aiQuestion" style="flex:1; min-width:200px; padding:12px 16px; border:1px solid rgba(200,200,200,0.6); border-radius:12px; font-size:14px; outline:none; font-family:inherit; background:rgba(255,255,255,0.7); min-height:60px; resize:vertical;" placeholder="问问 AI... 比如：根据我的日记，这周该给自己什么奖励？"></textarea>
+                    <button class="btn btn-primary" onclick="askAI()" id="aiAskBtn" style="height:60px; align-self:stretch; display:flex; align-items:center; justify-content:center; gap:6px;">
+                        <span id="aiBtnText">发送</span>
+                        <span id="aiBtnSpinner" style="display:none;">⏳</span>
+                    </button>
+                </div>
+                <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" onclick="quickAsk(&quot;根据我的日记，我这周的心情怎么样？&quot;)">📊 分析心情</button>
+                    <button class="btn btn-outline btn-sm" onclick="quickAsk(&quot;根据我的日记和周计划，这周我应该给自己什么奖励？&quot;)">🎁 推荐奖励</button>
+                    <button class="btn btn-outline btn-sm" onclick="quickAsk(&quot;根据我的日记，给我下周的建议&quot;)">💡 下周建议</button>
+                </div>
+            </div>
+            <div id="aiChatLog"></div>
+            <div class="empty-state" id="emptyAi" style="display:none;">
+                <div class="icon">🤖</div>
+                <p>问 AI 点什么吧～</p>
+                <p style="font-size:12px; color:#ccc; margin-top:4px;">需要先配置 DeepSeek API Key</p>
+            </div>
+            <div id="aiConfigBox" style="margin-top:16px; padding:14px; background:rgba(233,30,99,0.04); border-radius:12px; border:1px solid rgba(233,30,99,0.08);">
+                <div style="font-size:12px; color:#888; margin-bottom:6px;">🔑 DeepSeek API 配置</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="password" id="apiKeyInput" placeholder="输入你的 DeepSeek API Key" style="flex:1; min-width:150px; padding:8px 12px; border:1px solid rgba(200,200,200,0.6); border-radius:8px; font-size:13px; outline:none;">
+                    <button class="btn btn-sm btn-primary" onclick="saveApiKey()">保存</button>
+                    <button class="btn btn-sm btn-outline" onclick="clearApiKey()">清除</button>
+                </div>
+                <div style="font-size:11px; color:#aaa; margin-top:4px;">Key 仅保存在浏览器本地，不会上传</div>
+            </div>
+        </div>
+
+        <!-- ===== 统计 ===== -->
+        <div class="panel" id="panelStats">
+            <div style="text-align:center; padding:30px 20px;">
+                <div style="font-size:48px; margin-bottom:12px;">🌻</div>
+                <h3 style="color:#9c27b0; margin-bottom:8px;">蒹葭的生活</h3>
+                <p style="color:#888; font-size:14px;">痛苦的日子终将过去，一无所有的生活终将结束 💜</p>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; max-width:400px; margin:24px auto 0;">
+                    <div style="background:rgba(233,30,99,0.06); border-radius:14px; padding:20px; border:1px solid rgba(233,30,99,0.08);">
+                        <div style="font-size:14px; color:#888;">总日记数</div>
+                        <div style="font-size:32px; font-weight:700; background:linear-gradient(135deg,#e91e63,#9c27b0); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;" id="statTotalDiaries">0</div>
+                    </div>
+                    <div style="background:rgba(233,30,99,0.06); border-radius:14px; padding:20px; border:1px solid rgba(233,30,99,0.08);">
+                        <div style="font-size:14px; color:#888;">开心指数</div>
+                        <div style="font-size:32px; font-weight:700; background:linear-gradient(135deg,#e91e63,#9c27b0); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;" id="statHappyRate">0%</div>
+                    </div>
+                    <div style="background:rgba(233,30,99,0.06); border-radius:14px; padding:20px; border:1px solid rgba(233,30,99,0.08);">
+                        <div style="font-size:14px; color:#888;">最近更新</div>
+                        <div style="font-size:20px; font-weight:700; color:#555;" id="statLatestDate">—</div>
+                    </div>
+                    <div style="background:rgba(233,30,99,0.06); border-radius:14px; padding:20px; border:1px solid rgba(233,30,99,0.08);">
+                        <div style="font-size:14px; color:#888;">最常心情</div>
+                        <div style="font-size:20px; font-weight:700; color:#555;" id="statMostMood">—</div>
+                    </div>
+                </div>
+                <div style="margin-top:24px; padding:16px; background:rgba(233,30,99,0.04); border-radius:12px; color:#777; font-size:13px; line-height:1.8; max-width:400px; margin-left:auto; margin-right:auto;">
+                    <div>💾 数据保存在浏览器本地 (localStorage)</div>
+                    <div>📱 支持电脑和手机</div>
+                    <div>🌙 祝你幸福，蒹葭！</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 日记弹窗 -->
+    <div class="modal-overlay" id="diaryModal">
+        <div class="modal">
+            <h2 id="diaryModalTitle">写日记</h2>
+            <div class="form-group">
+                <label>日期</label>
+                <input type="date" id="diaryModalDate">
+            </div>
+            <div class="form-group">
+                <label>标题 *</label>
+                <input type="text" id="diaryModalTitleInput" placeholder="今天做了什么？">
+            </div>
+            <div class="form-group">
+                <label>内容 *</label>
+                <textarea id="diaryModalContent" placeholder="写下今天的感受..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>心情</label>
+                <select id="diaryModalMood">
+                    <option value="开心">😊 开心</option>
+                    <option value="难过">😢 难过</option>
+                    <option value="无聊">😐 无聊</option>
+                    <option value="期待">🌟 期待</option>
+                    <option value="生气">😠 生气</option>
+                    <option value="惊喜">🎉 惊喜</option>
+                    <option value="平静">😌 平静</option>
+                    <option value="焦虑">😰 焦虑</option>
+                    <option value="其他">🤔 其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>活动（做了什么）</label>
+                <input type="text" id="diaryModalActivity" placeholder="如：看书、看电影、出去玩...">
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-outline" onclick="closeModal('diaryModal')">取消</button>
+                <button class="btn btn-primary" onclick="confirmDiaryModal()">保存日记</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 奖励弹窗 -->
+    <div class="modal-overlay" id="rewardModal">
+        <div class="modal">
+            <div class="reward-modal-content">
+                <div class="reward-icon" id="rewardIcon" style="font-size:64px; margin-bottom:12px;">🎉</div>
+                <div class="reward-title" id="rewardTitle">🎊 恭喜解锁奖励！</div>
+                <p style="color:#888; font-size:14px;">目标达成：完成率 ≥ 75%</p>
+                <p style="color:#555; font-size:13px; margin:4px 0;" id="rewardWeekLabel"></p>
+                <div style="margin-top:16px; padding:16px; background:linear-gradient(135deg, rgba(255,152,0,0.1), rgba(233,30,99,0.1)); border-radius:12px;">
+                    <div style="font-size:18px; margin-bottom:6px;">🏆 这周的奖励</div>
+                    <div id="rewardDesc" style="font-size:14px; color:#666; line-height:1.8;"></div>
+                </div>
+                <div class="btn-row" style="justify-content:center; margin-top:16px;">
+                    <button class="btn btn-primary" onclick="closeRewardModal()">太好了！🎉</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 背景音乐播放器 -->
+    <audio id="bgMusic" loop preload="auto"></audio>
+    <div id="musicPlayer" style="position:fixed; bottom:24px; right:24px; z-index:999; background:rgba(255,255,255,0.88); border-radius:16px; padding:10px 18px; box-shadow:0 4px 20px rgba(0,0,0,0.12); backdrop-filter:blur(8px); display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="toggleMusic()" title="点击播放/暂停背景音乐">
+        <span id="musicIcon" style="font-size:20px;">🎵</span>
+        <span style="font-size:12px; color:#888; white-space:nowrap;">背景音乐</span>
+        <span id="musicStatus" style="font-size:11px; color:#9c27b0; font-weight:500; min-width:36px; text-align:right;">暂停</span>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        var now = new Date();
+        document.getElementById('todayDisplay').textContent = '📅 ' + now.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+
+        // 背景音乐 - 自动播放
+        var bgAudio = document.getElementById('bgMusic');
+        var musicPlayed = false;  // 是否播放过
+
+        bgAudio.src = '鸣潮先约电台、jixwang、VISION SOUND - 酣梦于彼岸深红.mp3';
+        bgAudio.volume = 0.25;
+
+        function toggleMusic() {
+            if (bgAudio.paused) {
+                bgAudio.play().then(function() {
+                    musicPlayed = true;
+                    document.getElementById('musicIcon').textContent = '🔊';
+                    document.getElementById('musicStatus').textContent = '播放中';
+                }).catch(function() {
+                    document.getElementById('musicStatus').textContent = '禁止';
+                });
+            } else {
+                bgAudio.pause();
+                document.getElementById('musicIcon').textContent = '🎵';
+                document.getElementById('musicStatus').textContent = '已暂停';
+            }
+        }
+
+        // 自动播放：第一次点击页面任意位置就自动播放
+        document.addEventListener('click', function autoPlay() {
+            if (!musicPlayed) {
+                bgAudio.play().then(function() {
+                    musicPlayed = true;
+                    document.getElementById('musicIcon').textContent = '🔊';
+                    document.getElementById('musicStatus').textContent = '播放中';
+                }).catch(function() {});
+            }
+            document.removeEventListener('click', autoPlay);
+        }, { once: true });
+
+        bgAudio.addEventListener('canplaythrough', function() {
+            document.getElementById('musicStatus').textContent = '就绪';
+        });
+        bgAudio.addEventListener('error', function() {
+            document.getElementById('musicStatus').textContent = '加载失败';
+            document.getElementById('musicIcon').textContent = '⚠️';
+        });
+    </script>
+
+</body>
+</html>
+
+
+
+
